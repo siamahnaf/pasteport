@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pasteport: paste, zoom and download screenshots</title>
+  <meta name="description" content="Paste a screenshot to zoom in, or download it straight away. Nothing is stored or uploaded." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#eef4fc" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" class="sprite" aria-hidden="true">
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" /></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" /></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" /></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" /></symbol>
+  </svg>
+
+  <main id="stage" tabindex="0" aria-label="Preview area">
+    <section id="empty">
+      <svg class="art" viewBox="0 0 360 190" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6fdcff" /><stop offset="1" stop-color="#1b74ff" /></linearGradient>
+          <linearGradient id="dusk" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffc36b" /><stop offset="1" stop-color="#ff6f61" /></linearGradient>
+          <clipPath id="photo"><rect x="107" y="39" width="146" height="104" rx="10" /></clipPath>
+        </defs>
+        <g class="sheet left">
+          <rect class="paper" x="40" y="42" width="140" height="104" rx="16" />
+          <rect x="50" y="52" width="120" height="84" rx="9" fill="url(#dusk)" />
+          <circle cx="110" cy="100" r="19" fill="#fff" opacity="0.900" />
+          <path d="M50 108q30-14 60 0t60 0v19a9 9 0 0 1-9 9H59a9 9 0 0 1-9-9Z" fill="#e2474f" />
+        </g>
+        <g class="sheet right">
+          <rect class="paper" x="180" y="42" width="140" height="104" rx="16" />
+          <rect class="line" x="196" y="60" width="62" height="9" rx="4.500" />
+          <rect class="line" x="196" y="78" width="38" height="9" rx="4.500" />
+          <g fill="#1b8cff"><rect x="216" y="112" width="14" height="20" rx="4" /><rect x="238" y="100" width="14" height="32" rx="4" /><rect x="260" y="106" width="14" height="26" rx="4" /><rect x="282" y="84" width="14" height="48" rx="4" /></g>
+        </g>
+        <g class="sheet front">
+          <rect class="paper" x="96" y="28" width="168" height="126" rx="18" />
+          <rect x="107" y="39" width="146" height="104" rx="10" fill="url(#sky)" />
+          <circle cx="222" cy="66" r="11" fill="#fff" />
+          <path clip-path="url(#photo)" d="M107 124l34-38a6 6 0 0 1 9 0l26 30 14-15a6 6 0 0 1 9 0l60 47V143H107Z" fill="#fff" opacity="0.920" />
+        </g>
+      </svg>
+      <h2>Paste it. Zoom in. Keep it.</h2>
+      <p>Drop in a screenshot, image, file or text. Nothing is stored or uploaded.</p>
+      <div class="choices">
+        <button id="pasteview" type="button" class="cta main">Paste to view<span class="keys"><kbd class="mod">Ctrl</kbd><kbd>V</kbd></span></button>
+        <button id="pastedownload" type="button" class="cta">Paste to download<span class="keys"><kbd class="mod">Ctrl</kbd><kbd class="shift">Shift</kbd><kbd>V</kbd></span></button>
+      </div>
+      <button id="browse" type="button" class="link">Choose a file instead</button>
+    </section>
+    <img id="image" alt="Pasted image preview" draggable="false" hidden />
+    <pre id="text" tabindex="0" hidden></pre>
+    <section id="nopreview" hidden>
+      <h2>No preview for this file</h2>
+      <p>You can still download it.</p>
+    </section>
+  </main>
+
+  <header>
+    <h1><img src="./favicon.svg" alt="" width="30" height="30" /><span>Pasteport</span></h1>
+    <div class="tools">
+      <div class="actions" id="actions" hidden>
+        <button id="clear" type="button" class="btn square" aria-label="Close all" title="Close all"><svg class="icon"><use href="#i-close" /></svg></button>
+        <button id="save" type="button" class="btn primary"><svg class="icon"><use href="#i-download" /></svg>Download</button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="rail" aria-label="Pasted items" hidden></nav>
+
+  <div id="info" hidden><strong id="name"></strong><span id="status"></span></div>
+
+  <div id="zoombar" role="group" aria-label="Zoom" hidden>
+    <button id="zoomout" type="button" aria-label="Zoom out" title="Zoom out (-)"><svg class="icon"><use href="#i-minus" /></svg></button>
+    <button id="zoomlevel" type="button" title="Actual size (1)">100%</button>
+    <button id="zoomin" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg class="icon"><use href="#i-plus" /></svg></button>
+    <button id="fit" type="button" aria-label="Fit to window" title="Fit to window (0)"><svg class="icon"><use href="#i-fit" /></svg></button>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <input id="picker" type="file" multiple hidden />
+</body>
+</html>
