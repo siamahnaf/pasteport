@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pasteport: paste, zoom and download screenshots</title>
-  <meta name="description" content="Paste a screenshot to zoom in, or download it straight away. Nothing is stored or uploaded." />
+  <meta name="description" content="Paste a screenshot to zoom in, edit text, or download it straight away. Your history stays in this browser." />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#eef4fc" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#080b12" media="(prefers-color-scheme: dark)" />
@@ -12,15 +12,42 @@
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./site.webmanifest" />
   <link rel="stylesheet" href="./style.css" />
+  <script src="./text.js" defer></script>
+  <script src="./draw.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
   <svg width="0" height="0" class="sprite" aria-hidden="true">
-    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14" /></symbol>
-    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" /></symbol>
-    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12" /></symbol>
-    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M5 9V5h4M15 5h4v4M19 15v4h-4M9 19H5v-4" /></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17" /></symbol>
+    <!-- @license lucide v1.98.0 - ISC (https://lucide.dev/license) -->
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+    <symbol id="i-bullets" viewBox="0 0 24 24"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></symbol>
+    <symbol id="i-numbers" viewBox="0 0 24 24"><path d="M11 5h10" /><path d="M11 12h10" /><path d="M11 19h10" /><path d="M4 4h1v5" /><path d="M4 9h2" /><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></symbol>
+    <symbol id="i-unformat" viewBox="0 0 24 24"><path d="M4 7V4h16v3" /><path d="M5 20h6" /><path d="M13 4 8 20" /><path d="m15 15 5 5" /><path d="m20 15-5 5" /></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+    <symbol id="i-draw" viewBox="0 0 24 24"><path d="m11 10 3 3" /><path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z" /><path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031" /></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><rect x="3" y="4" width="6" height="6" rx="1" /></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2" /><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2" /><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8" /><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" /></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+    <symbol id="i-marker" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3" /><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21" /><path d="m5.082 11.09 8.828 8.828" /></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="M22 2 2 22" /></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M13 5h6v6" /><path d="M19 5 5 19" /></symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /></symbol>
+    <symbol id="i-ellipse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M12 4v16" /><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /><path d="M9 20h6" /></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></symbol>
+    <symbol id="i-bold" viewBox="0 0 24 24"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" /></symbol>
+    <symbol id="i-italic" viewBox="0 0 24 24"><line x1="19" x2="10" y1="4" y2="4" /><line x1="14" x2="5" y1="20" y2="20" /><line x1="15" x2="9" y1="4" y2="20" /></symbol>
+    <symbol id="i-underline" viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4" /><line x1="4" x2="20" y1="20" y2="20" /></symbol>
+    <symbol id="i-strike" viewBox="0 0 24 24"><path d="M16 4H9a3 3 0 0 0-2.83 4" /><path d="M14 12a4 4 0 0 1 0 8H6" /><line x1="4" x2="20" y1="12" y2="12" /></symbol>
+    <symbol id="i-h1" viewBox="0 0 24 24"><path d="M4 12h8" /><path d="M4 18V6" /><path d="M12 18V6" /><path d="m17 12 3-2v8" /></symbol>
+    <symbol id="i-h2" viewBox="0 0 24 24"><path d="M4 12h8" /><path d="M4 18V6" /><path d="M12 18V6" /><path d="M21 18h-4c0-4 4-3 4-6 0-1.5-2-2.5-4-1" /></symbol>
   </svg>
 
   <main id="stage" tabindex="0" aria-label="Preview area">
@@ -51,15 +78,22 @@
         </g>
       </svg>
       <h2>Paste it. Zoom in. Keep it.</h2>
-      <p>Drop in a screenshot, image, file or text. Nothing is stored or uploaded.</p>
+      <p>Drop in a screenshot, image, file or text. It is saved only in this browser, never uploaded.</p>
       <div class="choices">
         <button id="pasteview" type="button" class="cta main">Paste to view<span class="keys"><kbd class="mod">Ctrl</kbd><kbd>V</kbd></span></button>
         <button id="pastedownload" type="button" class="cta">Paste to download<span class="keys"><kbd class="mod">Ctrl</kbd><kbd class="shift">Shift</kbd><kbd>V</kbd></span></button>
       </div>
-      <button id="browse" type="button" class="link">Choose a file instead</button>
+      <div class="extras">
+        <button id="browse" type="button" class="link" aria-label="Choose a file" title="Choose a file"><svg class="icon"><use href="#i-folder" /></svg></button>
+        <button id="noteblank" type="button" class="link" aria-label="Write a note or tasks" title="Write a note or tasks"><svg class="icon"><use href="#i-type" /></svg></button>
+        <button id="drawblank" type="button" class="link" aria-label="Draw on a blank canvas" title="Draw on a blank canvas"><svg class="icon"><use href="#i-draw" /></svg></button>
+      </div>
     </section>
     <img id="image" alt="Pasted image preview" draggable="false" hidden />
-    <pre id="text" tabindex="0" hidden></pre>
+    <div id="text" tabindex="0" role="textbox" aria-multiline="true" aria-label="Pasted text" spellcheck="false" hidden></div>
+    <div id="boxsize" title="Drag to resize" aria-hidden="true" hidden><span data-edge="x"></span><span data-edge="y"></span><span data-edge="xy"></span></div>
+    <div id="drawing" hidden><svg viewBox="0 0 1600 1000" role="img" aria-label="Drawing canvas"></svg></div>
+    <input id="drawtext" type="text" aria-label="Text to add" autocomplete="off" spellcheck="false" hidden />
     <section id="nopreview" hidden>
       <h2>No preview for this file</h2>
       <p>You can still download it.</p>
@@ -70,13 +104,51 @@
     <h1><img src="./favicon.svg" alt="" width="30" height="30" /><span>Pasteport</span></h1>
     <div class="tools">
       <div class="actions" id="actions" hidden>
-        <button id="clear" type="button" class="btn square" aria-label="Close all" title="Close all"><svg class="icon"><use href="#i-close" /></svg></button>
+        <button id="delete" type="button" class="btn square" aria-label="Delete" title="Delete this item"><svg class="icon"><use href="#i-trash" /></svg></button>
+        <button id="close" type="button" class="btn square" aria-label="Close" title="Close (stays in history)"><svg class="icon"><use href="#i-close" /></svg></button>
         <button id="save" type="button" class="btn primary"><svg class="icon"><use href="#i-download" /></svg>Download</button>
       </div>
     </div>
   </header>
 
-  <nav id="rail" aria-label="Pasted items" hidden></nav>
+  <nav id="rail" aria-label="History" hidden>
+    <div id="create">
+      <button id="newnote" type="button" aria-label="New note" title="New note"><svg class="icon"><use href="#i-type" /></svg></button>
+      <button id="newdrawing" type="button" aria-label="New drawing" title="New drawing"><svg class="icon"><use href="#i-draw" /></svg></button>
+    </div>
+  </nav>
+
+  <div id="formatbar" role="toolbar" aria-label="Text formatting" hidden>
+    <button type="button" data-command="bold" aria-label="Bold" title="Bold"><svg class="icon"><use href="#i-bold" /></svg></button>
+    <button type="button" data-command="italic" aria-label="Italic" title="Italic"><svg class="icon"><use href="#i-italic" /></svg></button>
+    <button type="button" data-command="underline" aria-label="Underline" title="Underline"><svg class="icon"><use href="#i-underline" /></svg></button>
+    <button type="button" data-command="strikeThrough" aria-label="Strikethrough" title="Strikethrough"><svg class="icon"><use href="#i-strike" /></svg></button>
+    <button type="button" data-block="h1" aria-label="Heading 1" title="Heading 1"><svg class="icon"><use href="#i-h1" /></svg></button>
+    <button type="button" data-block="h2" aria-label="Heading 2" title="Heading 2"><svg class="icon"><use href="#i-h2" /></svg></button>
+    <button type="button" data-command="checklist" aria-label="Checklist" title="Checklist"><svg class="icon"><use href="#i-tasks" /></svg></button>
+    <button type="button" data-command="insertUnorderedList" aria-label="Bulleted list" title="Bulleted list"><svg class="icon"><use href="#i-bullets" /></svg></button>
+    <button type="button" data-command="insertOrderedList" aria-label="Numbered list" title="Numbered list"><svg class="icon"><use href="#i-numbers" /></svg></button>
+    <button type="button" data-command="removeFormat" aria-label="Clear formatting" title="Clear formatting"><svg class="icon"><use href="#i-unformat" /></svg></button>
+  </div>
+
+  <div id="drawbar" role="toolbar" aria-label="Drawing tools" hidden>
+    <button type="button" data-tool="hand" aria-label="Move" title="Move (H)"><svg class="icon"><use href="#i-hand" /></svg></button>
+    <button type="button" data-tool="pen" aria-label="Pen" title="Pen (P)"><svg class="icon"><use href="#i-pen" /></svg></button>
+    <button type="button" data-tool="marker" aria-label="Highlighter" title="Highlighter (M)"><svg class="icon"><use href="#i-marker" /></svg></button>
+    <button type="button" data-tool="line" aria-label="Line" title="Line (L)"><svg class="icon"><use href="#i-line" /></svg></button>
+    <button type="button" data-tool="arrow" aria-label="Arrow" title="Arrow (A)"><svg class="icon"><use href="#i-arrow" /></svg></button>
+    <button type="button" data-tool="eraser" aria-label="Eraser" title="Eraser (E)"><svg class="icon"><use href="#i-eraser" /></svg></button>
+    <button type="button" data-tool="rect" aria-label="Rectangle" title="Rectangle (R)"><svg class="icon"><use href="#i-rect" /></svg></button>
+    <button type="button" data-tool="ellipse" aria-label="Ellipse" title="Ellipse (O)"><svg class="icon"><use href="#i-ellipse" /></svg></button>
+    <button type="button" data-tool="text" aria-label="Text" title="Text (T)"><svg class="icon"><use href="#i-type" /></svg></button>
+    <label class="swatch" title="Custom color"><input id="customcolor" type="color" value="#ff4fa3" aria-label="Custom color" /></label>
+    <button type="button" data-size="3" aria-label="Thin" title="Thin"><svg class="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2" /></svg></button>
+    <button type="button" data-size="6" aria-label="Medium" title="Medium"><svg class="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /></svg></button>
+    <button type="button" data-size="12" aria-label="Thick" title="Thick"><svg class="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /></svg></button>
+    <button type="button" data-action="undo" aria-label="Undo" title="Undo"><svg class="icon"><use href="#i-undo" /></svg></button>
+    <button type="button" data-action="redo" aria-label="Redo" title="Redo"><svg class="icon"><use href="#i-redo" /></svg></button>
+    <button type="button" data-action="clear" aria-label="Clear canvas" title="Clear canvas"><svg class="icon"><use href="#i-trash" /></svg></button>
+  </div>
 
   <div id="info" hidden><strong id="name"></strong><span id="status"></span></div>
 
@@ -86,6 +158,19 @@
     <button id="zoomin" type="button" aria-label="Zoom in" title="Zoom in (+)"><svg class="icon"><use href="#i-plus" /></svg></button>
     <button id="fit" type="button" aria-label="Fit to window" title="Fit to window (0)"><svg class="icon"><use href="#i-fit" /></svg></button>
   </div>
+
+  <dialog id="confirmbox" aria-labelledby="confirmtitle" aria-describedby="confirmname confirmtext">
+    <div class="panel">
+      <div class="pile" aria-hidden="true"><div id="confirmsheet"></div></div>
+      <h2 id="confirmtitle"></h2>
+      <span id="confirmname"></span>
+      <p id="confirmtext"></p>
+      <div class="buttons">
+        <button id="confirmyes" type="button"><svg class="icon"><use href="#i-trash" /></svg><span id="confirmaction"></span></button>
+        <button id="confirmno" type="button" autofocus>Keep it</button>
+      </div>
+    </div>
+  </dialog>
 
   <div id="toast" role="status"></div>
   <input id="picker" type="file" multiple hidden />
