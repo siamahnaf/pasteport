@@ -165,24 +165,31 @@ header h1 { display: flex; align-items: center; gap: 10px; font-size: 17px; font
 }
 
 /* Tasks */
-#text li[data-done] { position: relative; margin: 0.25em 0; list-style: none; }
+#text :is(ul, ol):has(> li[data-done]) { padding-left: 1.5em; }
+#text li[data-done] { position: relative; margin: 0.2em 0; list-style: none; transition: color 0.15s; }
 #text li[data-done]::before {
   content: "";
   position: absolute;
-  top: 0.22em;
-  left: -1.7em;
-  width: 1.15em;
-  height: 1.15em;
-  border: 2px solid var(--muted);
-  border-radius: 0.35em;
+  /* Centered on the first line of text */
+  top: calc((1lh - 1.1em) / 2);
+  left: -1.5em;
+  box-sizing: border-box;
+  width: 1.1em;
+  height: 1.1em;
+  border: 1.5px solid light-dark(#0b2a5c4d, #ffffff52);
+  border-radius: 0.34em;
+  background: light-dark(#ffffff, #ffffff0f);
   cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
 }
-#text li[data-done]:hover::before { border-color: var(--accent); }
-#text li[data-done="true"] { color: var(--muted); text-decoration: line-through; }
+#text li[data-done]:hover::before { border-color: var(--accent); box-shadow: 0 0 0 3px light-dark(#1064ee1f, #58adff2e); }
+#text li[data-done="true"] { color: var(--muted); text-decoration: line-through; text-decoration-color: light-dark(#4d5b7380, #a3afc480); }
 #text li[data-done="true"]::before {
-  border-color: #1064ee;
+  border-color: transparent;
   /* Lucide check */
-  background: #1064ee url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 90% no-repeat;
+  background: #1b74ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 76% no-repeat;
+  background-origin: border-box;
+  background-clip: border-box;
 }
 
 /* Resize handles around the text box */
